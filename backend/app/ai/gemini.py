@@ -1,71 +1,65 @@
 """
-Google Gemini AI integration using LangChain.
-This is the brain of the entire platform.
+Google Gemini AI integration using google-genai SDK.
 """
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
+from google import genai
+from google.genai import types
 from app.core.config import settings
 from typing import List
 
-# System prompt — gives the AI its personality and context
-SYSTEM_PROMPT = """You are an intelligent AI assistant for Enterprise AI Workspace, 
-a company productivity platform. You help employees with:
-- Answering questions about company processes and policies
-- Drafting emails and documents
-- Summarizing information
-- Analyzing data and generating reports
-- General work-related questions
-
-Be professional, concise, and helpful. If you don't know something specific 
-about the company, say so and offer to help in other ways."""
-
-
-def get_gemini_client():
-    """Create and return a Gemini LLM client."""
-    return ChatGoogleGenerativeAI(
-        model="gemini-1.5-flash",  # fast and free tier friendly
-        google_api_key=settings.GEMINI_API_KEY,
-        temperature=0.7,
-        convert_system_message_to_human=True,
-    )
+SYSTEM_PROMPT = """You are an intelligent AI assistant for Enterprise AI Workspace,
+a company productivity platform. Help employees with work questions, 
+drafting emails, summarizing information, and general productivity tasks.
+Be professional, concise, and helpful."""
 
 
 def chat_with_ai(messages: List[dict], user_message: str) -> str:
-    """
-    Send a message to Gemini with full conversation history.
-    
-    messages: list of previous messages [{"role": "user/assistant", "content": "..."}]
-    user_message: the new message from the user
-    
-    Returns: AI response as string
-    """
+    """Send message to Gemini, return AI response string."""
     if not settings.GEMINI_API_KEY or settings.GEMINI_API_KEY == "your-gemini-api-key-here":
-        return "AI is not configured yet. Please add your GEMINI_API_KEY to the .env file. Get a free key at https://aistudio.google.com/app/apikey"
+        return "⚠️ AI not configured. Add GEMINI_API_KEY to backend/.env file."
 
-    llm = get_gemini_client()
+    try:
+        client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
-    # Build message history for context
-    langchain_messages = [SystemMessage(content=SYSTEM_PROMPT)]
+        # Build conversation history
+        history = []
+        for msg in messages[-10:]:
+            if msg["role"] == "user":
+                history.append(types.Content(role="user", parts=[types.Part(text=msg["content"])]))
+            elif msg["role"] == "assistant":
+                history.append(types.Content(role="model", parts=[types.Part(text=msg["content"])]))
 
-    for msg in messages[-10:]:  # last 10 messages for context window
-        if msg["role"] == "user":
-            langchain_messages.append(HumanMessage(content=msg["content"]))
-        elif msg["role"] == "assistant":
-            langchain_messages.append(AIMessage(content=msg["content"]))
+        # Add current user message
+        history.append(types.Content(role="user", parts=[types.Part(text=user_message)]))
 
-    # Add the new user message
-    langchain_messages.append(HumanMessage(content=user_message))
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=history,
+            config=types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+                temperature=0.7,
+            ),
+        )
+        return response.text
 
-    response = llm.invoke(langchain_messages)
-    return response.content
+    except Exception as e:
+        error_msg = str(e)
+        if "API_KEY" in error_msg or "invalid" in error_msg.lower():
+            return "⚠️ Invalid Gemini API key. Please check your .env file."
+        if "quota" in error_msg.lower():
+            return "⚠️ API quota exceeded. Try again in a minute."
+        return f"⚠️ AI error: {error_msg[:200]}"
 
 
 def generate_title_for_chat(first_message: str) -> str:
-    """Generate a short title for a chat session based on first message."""
+    """Generate a short title for a chat session."""
     if not settings.GEMINI_API_KEY or settings.GEMINI_API_KEY == "your-gemini-api-key-here":
-        return first_message[:50] + "..." if len(first_message) > 50 else first_message
-
-    llm = get_gemini_client()
-    prompt = f"Generate a very short title (max 6 words) for a chat that starts with: '{first_message}'. Return only the title, nothing else."
-    response = llm.invoke([HumanMessage(content=prompt)])
-    return response.content.strip()[:100]
+        return first_message[:50] + ("..." if len(first_message) > 50 else "")
+    try:
+        client = genai.Client(api_key=settings.GEMINI_API_KEY)
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=f"Generate a very short title (max 5 words) for a chat starting with: '{first_message[:100]}'. Return only the title, nothing else.",
+        )
+        return response.text.strip()[:100]
+    except Exception:
+        return first_message[:50] + ("..." if len(first_message) > 50 else "")

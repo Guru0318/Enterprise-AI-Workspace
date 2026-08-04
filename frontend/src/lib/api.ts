@@ -1,14 +1,12 @@
 /**
- * Axios API client — all backend requests go through this.
- * Automatically attaches JWT token to every request.
- * Handles 401 errors by redirecting to login.
+ * Axios API client — all backend requests go through Next.js proxy.
+ * The /api/* rewrite in next.config.ts forwards to http://127.0.0.1:8000
+ * This avoids CORS issues completely.
  */
 import axios from "axios";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
 export const api = axios.create({
-  baseURL: `${API_BASE_URL}/api/v1`,
+  baseURL: "/api/v1",  // goes through Next.js rewrite → backend
   headers: {
     "Content-Type": "application/json",
   },
@@ -16,9 +14,11 @@ export const api = axios.create({
 
 // Attach token to every request automatically
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("access_token");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
   return config;
 });
@@ -28,9 +28,11 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
-      window.location.href = "/login";
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+        window.location.href = "/login";
+      }
     }
     return Promise.reject(error);
   }
