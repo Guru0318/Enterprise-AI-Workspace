@@ -32,7 +32,7 @@ def chat_with_ai(messages: List[dict], user_message: str) -> str:
         history.append(types.Content(role="user", parts=[types.Part(text=user_message)]))
 
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-1.5-flash-8b",
             contents=history,
             config=types.GenerateContentConfig(
                 system_instruction=SYSTEM_PROMPT,
@@ -57,7 +57,7 @@ def generate_title_for_chat(first_message: str) -> str:
     try:
         client = genai.Client(api_key=settings.GEMINI_API_KEY)
         response = client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-1.5-flash-8b",
             contents=f"Generate a very short title (max 5 words) for a chat starting with: '{first_message[:100]}'. Return only the title, nothing else.",
         )
         return response.text.strip()[:100]

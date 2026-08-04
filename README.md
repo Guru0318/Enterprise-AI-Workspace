@@ -1,74 +1,187 @@
-# Enterprise AI Workspace
+# 🤖 Enterprise AI Workspace
 
-An AI-powered employee productivity platform built for enterprise use.
+> An AI-powered employee productivity platform built for enterprise use.
+> Built with FastAPI, Next.js 15, Google Gemini, PostgreSQL, and Docker.
 
-## Features
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)](https://fastapi.tiangolo.com)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org)
+[![Python](https://img.shields.io/badge/Python-3.13-blue)](https://python.org)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)](https://postgresql.org)
 
-- 🤖 **AI Chat** — Company-wide ChatGPT powered by Google Gemini
-- 📄 **Document Search** — RAG-based search across company documents
-- 🎙️ **Meeting Summarizer** — Auto-summarize meetings and extract action items
-- ✉️ **AI Email Generator** — Draft professional emails from bullet points
-- 📊 **AI Report Generator** — Generate weekly/monthly reports automatically
-- ✅ **Task Management** — Kanban board with AI-powered task creation
-- 👥 **Employee Dashboard** — Personalized workspace for every employee
-- 🛡️ **Admin Dashboard** — User management, analytics, audit logs
-- 🔐 **Auth + RBAC** — JWT authentication with role-based access control
+---
 
-## Tech Stack
+## 🚀 Features
+
+| Module | Description |
+|--------|-------------|
+| 💬 **AI Chat** | Company-wide ChatGPT powered by Google Gemini with conversation history |
+| 🔍 **Document Search** | RAG-based search — ask questions about uploaded company documents |
+| 🎙️ **Meeting Summarizer** | Paste transcript → get AI summary, action items, key decisions |
+| ✉️ **Email Generator** | Draft professional emails from bullet points in seconds |
+| 📊 **Report Generator** | AI-generated weekly/monthly performance reports |
+| ✅ **Task Manager** | Create, assign, track tasks with priority and status |
+| 🛡️ **Admin Dashboard** | User management, platform analytics, audit logs |
+| 🔐 **Auth + RBAC** | JWT authentication with Admin/Manager/Employee roles |
+
+---
+
+## 🛠️ Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js 15 + TypeScript + Tailwind CSS |
+| Frontend | Next.js 16 + TypeScript + Tailwind CSS |
 | Backend | FastAPI (Python 3.13) |
-| Database | PostgreSQL |
+| Database | PostgreSQL 16 |
 | Cache | Redis |
-| AI/LLM | LangChain + Google Gemini |
+| AI/LLM | Google Gemini API + LangChain |
 | Vector DB | Qdrant |
-| Storage | AWS S3 |
 | Auth | JWT + OAuth2 |
 | Containers | Docker + Docker Compose |
 | CI/CD | GitHub Actions |
 
-## Getting Started
+---
+
+## 🏃 Quick Start
 
 ### Prerequisites
 - Python 3.13+
 - Node.js 20+
-- Docker Desktop
+- PostgreSQL 16
+- Docker Desktop (optional)
 
-### Run with Docker
+### 1. Clone the repository
+```bash
+git clone https://github.com/Guru0318/Enterprise-AI-Workspace.git
+cd Enterprise-AI-Workspace
+```
+
+### 2. Backend Setup
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate        # Windows
+pip install -r requirements.txt
+cp .env.example .env
+# Edit .env — add your GEMINI_API_KEY and DATABASE_URL
+uvicorn app.main:app --reload --port 8000
+```
+
+### 3. Frontend Setup
+```bash
+cd frontend
+npm install
+npm run dev -- --port 3000
+```
+
+### 4. Or use Docker (recommended)
 ```bash
 docker compose up -d
 ```
 
-### Backend (manual)
-```bash
-cd backend
-py -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
+### 5. Access the app
+| Service | URL |
+|---------|-----|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:8000 |
+| API Docs (Swagger) | http://localhost:8000/docs |
 
-### Frontend (manual)
-```bash
-cd frontend
-npm install
-npm run dev
-```
+---
 
-## Project Structure
+## 📁 Project Structure
 
 ```
 Enterprise-AI-Workspace/
-├── frontend/          # Next.js 15 app
-├── backend/           # FastAPI app
-├── docker/            # Dockerfiles
-├── kubernetes/        # K8s manifests
-├── scripts/           # Utility scripts
-├── tests/             # Integration tests
-└── .github/workflows/ # CI/CD pipelines
+├── frontend/                  # Next.js 16 app
+│   └── src/app/
+│       ├── login/             # Authentication
+│       ├── dashboard/         # Main dashboard
+│       ├── chat/              # AI Chat
+│       ├── tasks/             # Task Manager
+│       ├── documents/         # Document Search
+│       ├── meetings/          # Meeting Summarizer
+│       ├── email/             # Email Generator
+│       ├── reports/           # Report Generator
+│       └── admin/             # Admin Dashboard
+│
+├── backend/                   # FastAPI app
+│   └── app/
+│       ├── api/               # Route handlers
+│       ├── models/            # SQLAlchemy models
+│       ├── schemas/           # Pydantic schemas
+│       ├── services/          # Business logic
+│       ├── ai/                # Gemini AI integration
+│       └── core/              # Config, DB, Security
+│
+├── docker/                    # Dockerfiles
+├── kubernetes/                # K8s manifests
+└── .github/workflows/         # CI/CD pipelines
 ```
 
-## License
-MIT
+---
+
+## 🔑 Environment Variables
+
+Create `backend/.env` from `backend/.env.example`:
+
+```env
+DATABASE_URL=postgresql://postgres:password@localhost:5432/ai_workspace
+GEMINI_API_KEY=your_gemini_api_key_here
+JWT_SECRET_KEY=your_secret_key_here
+```
+
+Get your free Gemini API key at: https://aistudio.google.com/app/apikey
+
+---
+
+## 🔐 Default Roles
+
+| Role | Permissions |
+|------|------------|
+| **Admin** | Full access, user management, analytics |
+| **Manager** | Team access, reports, task assignment |
+| **Employee** | Personal workspace, AI tools |
+
+---
+
+## 📊 API Documentation
+
+Full interactive API docs available at `http://localhost:8000/docs`
+
+Includes all endpoints for:
+- Authentication (register, login, refresh, profile)
+- Users (list, update, role management)
+- AI Chat (sessions, messages)
+- Tasks (CRUD operations)
+- Documents (upload, search)
+- Meetings (summarize, list)
+- Reports & Emails (generate)
+- Admin (stats, user management)
+
+---
+
+## 🐳 Docker Deployment
+
+```bash
+docker compose up -d
+```
+
+Starts:
+- PostgreSQL database
+- Redis cache
+- Qdrant vector database
+- FastAPI backend
+- Next.js frontend
+
+---
+
+## 👨‍💻 Developer
+
+**Gurudev**
+- GitHub: [@Guru0318](https://github.com/Guru0318)
+- Project: Enterprise AI Workspace
+
+---
+
+## 📄 License
+
+MIT License — free to use for learning and portfolio purposes.
